@@ -162,7 +162,7 @@ textarea{min-height:84px;resize:vertical}
 </style>
 </head>
 <body>
-<div class="aviso">✉️ Cada pedido va con una carta escrita a mano · Envío 6 €</div>
+<div class="aviso">✉️ Cada pedido va con una carta escrita a mano · Envío 7 € · Gratis desde 60 €</div>
 <header><div class="wrap">
   <span class="sig">Carmen Juanes</span>
   <a class="btn ghost" id="waTop" target="_blank" rel="noopener" href="https://wa.me/34722271452">Escríbeme</a>
@@ -182,7 +182,7 @@ textarea{min-height:84px;resize:vertical}
   <div><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg><span>Con carta escrita a mano</span></div>
   <div><svg viewBox="0 0 24 24"><path d="M12 21c-5-3-8-6.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 4.5-3 8-8 11z"/></svg><span>Cada pieza, para una sola persona</span></div>
   <div><svg viewBox="0 0 24 24"><path d="M6 3c4 3 4 6 0 9s-4 6 0 9M18 3c-4 3-4 6 0 9s4 6 0 9"/></svg><span>100 % algodón OEKO-TEX y lino</span></div>
-  <div><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 13h16M12 9v11"/><path d="M12 9c-2-4-6-4-6-1.5S12 9 12 9zm0 0c2-4 6-4 6-1.5S12 9 12 9z"/></svg><span>Llega envuelto. Envío 6 €</span></div>
+  <div><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 13h16M12 9v11"/><path d="M12 9c-2-4-6-4-6-1.5S12 9 12 9zm0 0c2-4 6-4 6-1.5S12 9 12 9z"/></svg><span>Llega envuelto. Envío gratis desde 60 €</span></div>
 </div></div>
 
 <section id="categorias" class="cats"><div class="wrap">
@@ -191,7 +191,7 @@ textarea{min-height:84px;resize:vertical}
 </div></section>
 
 <section id="piezas" class="piezas"><div class="wrap">
-  <div class="head"><span class="eye">Por encargo</span><h2>Las piezas</h2><p>Elige una, dime la tela y el nombre, y te llega el pedido escrito a mi WhatsApp. <b>Gastos de envío: 6 €.</b></p></div>
+  <div class="head"><span class="eye">Por encargo</span><h2>Las piezas</h2><p>Elige una, dime la tela y el nombre, y te llega el pedido escrito a mi WhatsApp. <b>Gastos de envío: 7 €. Gratis a partir de 60 €.</b></p></div>
   <div id="grid"></div>
 </div></section>
 
@@ -222,7 +222,7 @@ textarea{min-height:84px;resize:vertical}
     <div><b>1</b><p>Elige la pieza, la tela y el nombre.</p></div>
     <div><b>2</b><p>Pulsa “Pedir por WhatsApp”. El mensaje ya va escrito, solo tienes que enviarlo.</p></div>
     <div><b>3</b><p>Te confirmo el plazo y me pagas por Bizum o transferencia.</p></div>
-    <div><b>4</b><p>Te llega envuelto, con tu carta escrita a mano. Envío 6 € o entrega en mano.</p></div>
+    <div><b>4</b><p>Te llega envuelto, con tu carta escrita a mano. Envío 7 € (gratis a partir de 60 €) o entrega en mano.</p></div>
   </div>
 </div></section>
 
@@ -263,7 +263,7 @@ textarea{min-height:84px;resize:vertical}
   <label for="dCarta">¿Qué quieres que diga la carta? <small>(con tus palabras, yo la escribo)</small></label>
   <textarea id="dCarta" placeholder="Para quién es, de parte de quién y lo que te gustaría decirle"></textarea>
   <label for="dEnt">Entrega</label>
-  <select id="dEnt"><option value="envio">Envío a casa (6 €)</option><option value="mano">Entrega en mano</option></select>
+  <select id="dEnt"><option value="envio">Envío a casa (7 €, gratis desde 60 €)</option><option value="mano">Entrega en mano</option></select>
   <div class="total"><span id="dTL">Total</span><span id="dTotal"></span></div>
   <a class="btn wa" id="dSend" target="_blank" rel="noopener" href="#">Pedir por WhatsApp</a>
   <p class="note">Se abre WhatsApp con tu pedido escrito. No pagas nada hasta que te lo confirme.</p>
@@ -332,17 +332,19 @@ document.getElementById('waNovia').href=wa('Hola Carmen 🤍 Me caso y me gustar
 
 const dlg=document.getElementById('dlg'),$=id=>document.getElementById(id);
 let cur=null,tela='Como en la foto';
-function total(){
+const ENVIO=7,GRATIS=60;
+function sub(){
  if(!cur||cur.p==null)return null;
- let v=cur.p;document.querySelectorAll('#dExtra select').forEach(s=>v+=+s.value.split('|')[1]);
- if($('dEnt').value==='envio')v+=6;return v;
+ let v=cur.p;document.querySelectorAll('#dExtra select').forEach(s=>v+=+s.value.split('|')[1]);return v;
 }
+function envPaga(){const v=sub();return $('dEnt').value==='envio'&&(v==null||v<GRATIS)}
+function total(){const v=sub();if(v==null)return null;return envPaga()?v+ENVIO:v}
 function update(){
- const t=total();$('dTL').textContent=$('dEnt').value==='envio'?'Total con envío (6 €)':'Total';$('dTotal').textContent=t==null?'Te lo digo por WhatsApp':eur(t);
+ const t=total();$('dTL').textContent=$('dEnt').value==='envio'?(envPaga()?'Total con envío ('+eur(ENVIO)+')':'Total (envío gratis)'):'Total';$('dTotal').textContent=t==null?'Te lo digo por WhatsApp':eur(t);
  const L=['Hola Carmen 🤍 Quiero pedirte esto, lo he visto en tu página:','','• '+cur.n+(cur.p==null?'':' ('+eur(cur.p)+(cur.desde?' sin bordar':'')+')'),'• Tela: '+tela];
  document.querySelectorAll('#dExtra select').forEach(s=>L.push('• '+s.dataset.l+': '+s.value.split('|')[0]));
  const nom=$('dNombre').value.trim();if(nom)L.push('• Nombre: '+nom);
- L.push('• Entrega: '+($('dEnt').value==='envio'?'envío a casa (6 €)':'en mano'));
+ L.push('• Entrega: '+($('dEnt').value==='envio'?(envPaga()?'envío a casa ('+eur(ENVIO)+')':'envío a casa (gratis)'):'en mano'));
  const c=$('dCarta').value.trim();if(c)L.push('','Para la carta: '+c);
  if(t!=null)L.push('','Total: '+eur(t));
  $('dSend').href=wa(L.join('\n'));
